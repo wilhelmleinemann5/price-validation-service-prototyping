@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PVS Validation - Price Validation Service</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>PVS Price Validation</h1>
+            <p>Freight pricing validation before publication</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="price-validation.html">PVS Validation</a></li>
+                <li><a href="rule-config.html">Rule Configuration</a></li>
+                <li><a href="https://github.com/wilhelmleinemann5/price-validation-service-prototyping" target="_blank">GitHub</a></li>
+            </ul>
+        </nav>
+
+        <div class="card">
+            <h2>Freight Price Validation</h2>
+            <p>Enter pricing details below. PVS will validate against business rules and either pass, adapt, or reject the price.</p>
+            
+            <form id="pvsForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="origin">Origin Port:</label>
+                        <select id="origin" name="origin">
+                            <option value="">Select origin...</option>
+                            <option value="NLRTM">Rotterdam (NLRTM)</option>
+                            <option value="USNYC">New York (USNYC)</option>
+                            <option value="CNSHA">Shanghai (CNSHA)</option>
+                            <option value="SGSIN">Singapore (SGSIN)</option>
+                            <option value="DEHAM">Hamburg (DEHAM)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="destination">Destination Port:</label>
+                        <select id="destination" name="destination">
+                            <option value="">Select destination...</option>
+                            <option value="NLRTM">Rotterdam (NLRTM)</option>
+                            <option value="USNYC">New York (USNYC)</option>
+                            <option value="CNSHA">Shanghai (CNSHA)</option>
+                            <option value="SGSIN">Singapore (SGSIN)</option>
+                            <option value="DEHAM">Hamburg (DEHAM)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="containerType">Container Type:</label>
+                        <select id="containerType" name="containerType">
+                            <option value="20DC">20' Dry Container</option>
+                            <option value="40DC">40' Dry Container</option>
+                            <option value="40HC">40' High Cube</option>
+                            <option value="45HC">45' High Cube</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="trade">Trade:</label>
+                        <select id="trade" name="trade">
+                            <option value="C1E">C1E (Asia-Europe)</option>
+                            <option value="E2W">E2W (Europe-West Africa)</option>
+                            <option value="TAP">TAP (Trans-Atlantic)</option>
+                            <option value="TPP">TPP (Trans-Pacific)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="oceanFreight">Ocean Freight (USD):</label>
+                        <input type="number" id="oceanFreight" name="oceanFreight" placeholder="2500" step="0.01" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="totalCost">Total Cost (USD):</label>
+                        <input type="number" id="totalCost" name="totalCost" placeholder="2200" step="0.01" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="currentRate">Current Rate (USD):</label>
+                        <input type="number" id="currentRate" name="currentRate" placeholder="2400" step="0.01" />
+                        <small style="color: #666;">For change limit validation</small>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1rem;">
+                    <button type="button" class="btn" onclick="validateWithPVS()">🔍 Validate with PVS</button>
+                    <button type="button" class="btn btn-secondary" onclick="clearPVSForm()">Clear</button>
+                </div>
+            </form>
+
+            <div id="pvsResult"></div>
+        </div>
+
+        <div class="card">
+            <h2>Active Validation Rules</h2>
+            <div style="margin-bottom: 1rem; text-align: center;">
+                <a href="rule-config.html" class="btn btn-secondary">⚙️ Configure Rules</a>
+            </div>
+            <div id="activeRulesDisplay">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Validation History</h2>
+            <div id="pvsHistory">
+                <p>No validations performed yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const validationHistory = [];
+
+        // Load rules from configuration
+        function loadPVSRules() {
+            const saved = localStorage.getItem('pvsRuleConfig');
+            if (saved) {
+                return JSON.parse(saved);
+            }
+            // Default rules if none saved
+            return {
+                adaptationRules: {
+                    minimumCY: { enabled: true, minimum: 0 },
+                    tradeMinimums: { C1E: 800, E2W: 600, TAP: 1200, TPP: 1500 }
+                },
+                rejectionRules: {
+                    extremeValues: { enabled: true, maxRate: 50000, minRate: 100 },
+                    maxChange: { enabled: true, multiplier: 10 }
+                }
+            };
+        }
+
+        function validateWithPVS() {
+            const formData = {
+                origin: document.getElementById('origin').value,
+                destination: document.getElementById('destination').value,
+                containerType: document.getElementById('containerType').value,
+                trade: document.getElementById('trade').value,
+                oceanFreight: parseFloat(document.getElementById('oceanFreight').value),
+                totalCost: parseFloat(document.getElementById('totalCost').value),
+                currentRate: parseFloat(document.getElementById('currentRate').value),
+                timestamp: new Date().toLocaleString()
+            };
+
+            const result = {
+                input: formData,
+                validationResults: [],
+                finalAction: 'PASS',
+                originalRate: formData.oceanFreight,
+                adaptedRate: formData.oceanFreight,
+                cy: 0,
+                timestamp: formData.timestamp
+            };
+
+            // Basic input validation
+            if (!formData.origin || !formData.destination) {
+                result.validationResults.push({
+                    rule: 'Basic Validation',
+                    status: 'REJECT',
+                    message: 'Origin and destination are required'
+                });
+                result.finalAction = 'REJECT';
+                displayPVSResult(result);
+                return;
+            }
+
+            if (isNaN(formData.oceanFreight) || isNaN(formData.totalCost)) {
+                result.validationResults.push({
+                    rule: 'Basic Validation',
+                    status: 'REJECT',
+                    message: 'Valid ocean freight and total cost are required'
+                });
+                result.finalAction = 'REJECT';
+                displayPVSResult(result);
+                return;
+            }
+
+            // Calculate CY (Contribution Yield)
+            result.cy = formData.oceanFreight - formData.totalCost;
+
+            // Load current rule configuration
+            const rules = loadPVSRules();
+
+            // PVS Validation Rules
+            
+            // 1. Extreme Value Detection (Rejection Rule)
+            if (rules.rejectionRules.extremeValues.enabled) {
+                if (formData.oceanFreight > rules.rejectionRules.extremeValues.maxRate) {
+                    result.validationResults.push({
+                        rule: 'Extreme Value Detection',
+                        status: 'REJECT',
+                        message: `Rate ${formData.oceanFreight} exceeds maximum threshold of $${rules.rejectionRules.extremeValues.maxRate.toLocaleString()}`
+                    });
+                    result.finalAction = 'REJECT';
+                } else if (formData.oceanFreight < rules.rejectionRules.extremeValues.minRate) {
+                    result.validationResults.push({
+                        rule: 'Extreme Value Detection',
+                        status: 'REJECT',
+                        message: `Rate ${formData.oceanFreight} below minimum threshold of $${rules.rejectionRules.extremeValues.minRate}`
+                    });
+                    result.finalAction = 'REJECT';
+                } else {
+                    result.validationResults.push({
+                        rule: 'Extreme Value Detection',
+                        status: 'PASS',
+                        message: `Rate ${formData.oceanFreight} within acceptable range ($${rules.rejectionRules.extremeValues.minRate}-$${rules.rejectionRules.extremeValues.maxRate.toLocaleString()})`
+                    });
+                }
+            } else {
+                result.validationResults.push({
+                    rule: 'Extreme Value Detection',
+                    status: 'DISABLED',
+                    message: 'Extreme value detection is disabled'
+                });
+            }
+
+            // 2. Max Change Limit (Rejection Rule)
+            if (rules.rejectionRules.maxChange.enabled && formData.currentRate && !isNaN(formData.currentRate)) {
+                if (formData.oceanFreight > rules.rejectionRules.maxChange.multiplier * formData.currentRate) {
+                    result.validationResults.push({
+                        rule: 'Max Change Limit',
+                        status: 'REJECT',
+                        message: `New rate ${formData.oceanFreight} exceeds ${rules.rejectionRules.maxChange.multiplier}x current rate ${formData.currentRate}`
+                    });
+                    result.finalAction = 'REJECT';
+                } else {
+                    const changePercent = Math.abs((formData.oceanFreight - formData.currentRate) / formData.currentRate * 100);
+                    result.validationResults.push({
+                        rule: 'Max Change Limit',
+                        status: 'PASS',
+                        message: `Rate change of ${changePercent.toFixed(1)}% is within ${rules.rejectionRules.maxChange.multiplier}x limit`
+                    });
+                }
+            } else if (!rules.rejectionRules.maxChange.enabled) {
+                result.validationResults.push({
+                    rule: 'Max Change Limit',
+                    status: 'DISABLED',
+                    message: 'Max change limit checking is disabled'
+                });
+            }
+
+            // If not rejected, check adaptation rules
+            if (result.finalAction !== 'REJECT') {
+                // 3. Minimum CY Enforcement (Adaptation Rule)
+                if (rules.adaptationRules.minimumCY.enabled) {
+                    if (result.cy < rules.adaptationRules.minimumCY.minimum) {
+                        const adjustment = rules.adaptationRules.minimumCY.minimum - result.cy;
+                        result.adaptedRate = formData.oceanFreight + adjustment;
+                        result.cy = rules.adaptationRules.minimumCY.minimum; // After adaptation
+                        result.validationResults.push({
+                            rule: 'Minimum CY Enforcement',
+                            status: 'ADAPT',
+                            message: `CY ${(formData.oceanFreight - formData.totalCost).toFixed(2)} below minimum $${rules.adaptationRules.minimumCY.minimum}. Rate adapted from $${formData.oceanFreight} to $${result.adaptedRate.toFixed(2)}`
+                        });
+                        result.finalAction = 'ADAPT';
+                    } else {
+                        result.validationResults.push({
+                            rule: 'Minimum CY Enforcement',
+                            status: 'PASS',
+                            message: `CY of $${result.cy.toFixed(2)} meets minimum requirement of $${rules.adaptationRules.minimumCY.minimum}`
+                        });
+                    }
+                } else {
+                    result.validationResults.push({
+                        rule: 'Minimum CY Enforcement',
+                        status: 'DISABLED',
+                        message: 'Minimum CY enforcement is disabled'
+                    });
+                }
+
+                // 4. Trade-specific minimum rates (Adaptation Rule)
+                const minRate = rules.adaptationRules.tradeMinimums[formData.trade] || 500;
+                if (result.adaptedRate < minRate) {
+                    result.adaptedRate = minRate;
+                    result.validationResults.push({
+                        rule: 'Trade Minimum Rate',
+                        status: 'ADAPT',
+                        message: `Rate adapted to meet ${formData.trade} minimum of $${minRate}`
+                    });
+                    result.finalAction = 'ADAPT';
+                } else {
+                    result.validationResults.push({
+                        rule: 'Trade Minimum Rate',
+                        status: 'PASS',
+                        message: `Rate meets ${formData.trade} minimum of $${minRate}`
+                    });
+                }
+            }
+
+            // Display result and add to history
+            displayPVSResult(result);
+            validationHistory.unshift(result);
+            updatePVSHistory();
+        }
+
+        function displayPVSResult(result) {
+            const resultDiv = document.getElementById('pvsResult');
+            
+            let statusClass = 'validation-success';
+            let statusIcon = '✓';
+            let statusText = 'PASSED';
+            
+            if (result.finalAction === 'REJECT') {
+                statusClass = 'validation-error';
+                statusIcon = '✗';
+                statusText = 'REJECTED';
+            } else if (result.finalAction === 'ADAPT') {
+                statusClass = 'validation-warning';
+                statusIcon = '⚠';
+                statusText = 'ADAPTED';
+            }
+
+            const rateDisplay = result.finalAction === 'ADAPT' 
+                ? `$${result.originalRate} → $${result.adaptedRate.toFixed(2)}`
+                : `$${result.originalRate}`;
+
+            resultDiv.innerHTML = `
+                <div class="${statusClass}" style="margin-top: 2rem;">
+                    <h3>${statusIcon} PVS Validation Result: ${statusText}</h3>
+                    <div style="margin: 1rem 0;">
+                        <strong>Route:</strong> ${result.input.origin} → ${result.input.destination} (${result.input.containerType})<br>
+                        <strong>Trade:</strong> ${result.input.trade}<br>
+                        <strong>Rate:</strong> ${rateDisplay}<br>
+                        <strong>Contribution Yield:</strong> $${result.cy.toFixed(2)}
+                    </div>
+                    <h4>Rule Results:</h4>
+                    <ul>
+                        ${result.validationResults.map(r => 
+                            `<li><strong>${r.rule}:</strong> ${r.status} - ${r.message}</li>`
+                        ).join('')}
+                    </ul>
+                    ${result.finalAction === 'REJECT' ? 
+                        '<div style="margin-top: 1rem; font-weight: bold; color: #721c24;">⚠ Price change rejected. Fallback to current rate.</div>' : ''}
+                    ${result.finalAction === 'ADAPT' ? 
+                        '<div style="margin-top: 1rem; font-weight: bold; color: #856404;">⚠ Price automatically adapted to meet business rules.</div>' : ''}
+                    ${result.finalAction === 'PASS' ? 
+                        '<div style="margin-top: 1rem; font-weight: bold; color: #155724;">✓ Price approved for publication.</div>' : ''}
+                </div>
+            `;
+        }
+
+        function updatePVSHistory() {
+            const historyDiv = document.getElementById('pvsHistory');
+            
+            if (validationHistory.length === 0) {
+                historyDiv.innerHTML = '<p>No validations performed yet.</p>';
+                return;
+            }
+
+            let historyHTML = '<table class="results-table"><thead><tr><th>Time</th><th>Route</th><th>Trade</th><th>Original Rate</th><th>Final Rate</th><th>Action</th><th>CY</th></tr></thead><tbody>';
+            
+            validationHistory.slice(0, 5).forEach(item => {
+                const actionIcon = item.finalAction === 'PASS' ? '✓' : (item.finalAction === 'ADAPT' ? '⚠' : '✗');
+                const rateDisplay = item.finalAction === 'ADAPT' ? `$${item.adaptedRate.toFixed(2)}` : `$${item.originalRate}`;
+                
+                historyHTML += `
+                    <tr>
+                        <td>${item.timestamp}</td>
+                        <td>${item.input.origin} → ${item.input.destination}</td>
+                        <td>${item.input.trade}</td>
+                        <td>$${item.originalRate}</td>
+                        <td>${rateDisplay}</td>
+                        <td>${actionIcon} ${item.finalAction}</td>
+                        <td>$${item.cy.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            historyHTML += '</tbody></table>';
+            historyDiv.innerHTML = historyHTML;
+        }
+
+        function clearPVSForm() {
+            document.getElementById('pvsForm').reset();
+            document.getElementById('pvsResult').innerHTML = '';
+        }
+
+        function updateActiveRulesDisplay() {
+            const rules = loadPVSRules();
+            const activeRulesDiv = document.getElementById('activeRulesDisplay');
+            
+            activeRulesDiv.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div style="background-color: #f8f9fa; padding: 1rem; border-radius: 4px;">
+                        <h4 style="color: #28a745;">⚙️ Adaptation Rules</h4>
+                        <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                            <li><strong>Minimum CY:</strong> ${rules.adaptationRules.minimumCY.enabled ? 
+                                `Enabled (≥ $${rules.adaptationRules.minimumCY.minimum})` : 'Disabled'}</li>
+                            <li><strong>Trade Minimums:</strong> C1E: $${rules.adaptationRules.tradeMinimums.C1E}, 
+                                E2W: $${rules.adaptationRules.tradeMinimums.E2W}, 
+                                TAP: $${rules.adaptationRules.tradeMinimums.TAP}, 
+                                TPP: $${rules.adaptationRules.tradeMinimums.TPP}</li>
+                        </ul>
+                    </div>
+                    <div style="background-color: #f8f9fa; padding: 1rem; border-radius: 4px;">
+                        <h4 style="color: #dc3545;">🚫 Rejection Rules</h4>
+                        <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                            <li><strong>Extreme Values:</strong> ${rules.rejectionRules.extremeValues.enabled ? 
+                                `Enabled ($${rules.rejectionRules.extremeValues.minRate} - $${rules.rejectionRules.extremeValues.maxRate.toLocaleString()})` : 'Disabled'}</li>
+                            <li><strong>Max Change:</strong> ${rules.rejectionRules.maxChange.enabled ? 
+                                `Enabled (${rules.rejectionRules.maxChange.multiplier}x limit)` : 'Disabled'}</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Auto-populate with sample data for demo and load rules
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('origin').value = 'CNSHA';
+            document.getElementById('destination').value = 'NLRTM';
+            document.getElementById('oceanFreight').value = '2500';
+            document.getElementById('totalCost').value = '2200';
+            document.getElementById('currentRate').value = '2400';
+            
+            updateActiveRulesDisplay();
+        });
+    </script>
+</body>
+</html>

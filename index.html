@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Validation Service Prototype</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Price Validation Service (PVS)</h1>
+            <p>Final gatekeeper for freight pricing - ensuring accuracy before publishing</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="price-validation.html">PVS Validation</a></li>
+                <li><a href="rule-config.html">Rule Configuration</a></li>
+                <li><a href="https://github.com/wilhelmleinemann5/price-validation-service-prototyping" target="_blank">GitHub</a></li>
+            </ul>
+        </nav>
+
+        <div class="card">
+            <h2>Welcome to the PVS Prototype</h2>
+            <p>This prototype demonstrates the core concept of the Price Validation Service - the final gatekeeper that validates freight prices before they're published or quoted. PVS helps prevent the $100M+ losses from negative CY bookings and pricing errors.</p>
+            
+            <h3>Key Features</h3>
+            <ul>
+                <li><strong>Minimum CY Validation:</strong> Ensures contribution yield meets trade requirements</li>
+                <li><strong>Adaptation Rules:</strong> Automatically adjusts prices to meet thresholds</li>
+                <li><strong>Rejection Rules:</strong> Blocks prices that violate business constraints</li>
+                <li><strong>Real-time Feedback:</strong> Instant validation results with clear explanations</li>
+            </ul>
+
+            <h3>How It Works</h3>
+            <p>Enter freight pricing details (origin, destination, rates) and see how PVS validates them against business rules. The system will either pass the price unchanged, adapt it to meet requirements, or reject it entirely.</p>
+            
+            <div style="margin-top: 2rem;">
+                <a href="price-validation.html" class="btn">Try PVS Validation</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>About This Prototype</h2>
+            <p>This simple prototype demonstrates the core PVS concept using basic freight pricing validation rules. It shows how the service acts as a final gatekeeper, validating prices against business rules before publication.</p>
+            
+            <p>Current validation rules include:</p>
+            <ul>
+                <li><strong>Minimum CY Enforcement:</strong> Ensures contribution yield meets trade minimums</li>
+                <li><strong>Extreme Value Detection:</strong> Flags prices that deviate significantly from norms</li>
+                <li><strong>Rate Change Limits:</strong> Prevents unintended large price jumps</li>
+                <li><strong>Basic Freight Validation:</strong> Validates origin/destination and container types</li>
+            </ul>
+            
+            <div style="margin-top: 1rem; padding: 1rem; background-color: #f8f9fa; border-radius: 4px;">
+                <strong>Note:</strong> This is a simplified prototype. In production, PVS would integrate with live ODCP data and support complex trade-specific rule configurations.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

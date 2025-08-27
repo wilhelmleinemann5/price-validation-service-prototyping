@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rule Configuration - Price Validation Service</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>PVS Rule Configuration</h1>
+            <p>Configure validation rules for trades and business requirements</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="price-validation.html">PVS Validation</a></li>
+                <li><a href="rule-config.html">Rule Configuration</a></li>
+                <li><a href="https://github.com/wilhelmleinemann5/price-validation-service-prototyping" target="_blank">GitHub</a></li>
+            </ul>
+        </nav>
+
+        <div class="card">
+            <h2>🔧 Configure Validation Rules</h2>
+            <p>Authorized trade users can configure validation rules that will be applied during price validation. Changes take effect immediately.</p>
+            
+            <div style="background-color: #e3f2fd; padding: 1rem; border-radius: 4px; margin-bottom: 2rem;">
+                <strong>👤 Current User:</strong> Trade Representative (C1E) - Full Configuration Access
+            </div>
+        </div>
+
+        <!-- Adaptation Rules Configuration -->
+        <div class="card">
+            <h2>⚙️ Adaptation Rules</h2>
+            <p>Rules that automatically adjust prices to meet business requirements</p>
+
+            <div style="margin-bottom: 2rem;">
+                <h3>Minimum CY Enforcement</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: end;">
+                    <div class="form-group">
+                        <label for="cyEnabled">Enable CY Floor:</label>
+                        <select id="cyEnabled">
+                            <option value="true">Enabled</option>
+                            <option value="false">Disabled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cyMinimum">Minimum CY (USD):</label>
+                        <input type="number" id="cyMinimum" value="0" step="0.01" />
+                    </div>
+                </div>
+                <small style="color: #666;">If CY falls below this value, rates will be automatically increased.</small>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h3>Trade-Specific Minimum Rates</h3>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                    <div class="form-group">
+                        <label for="c1eMin">C1E Min Rate (USD):</label>
+                        <input type="number" id="c1eMin" value="800" step="10" />
+                    </div>
+                    <div class="form-group">
+                        <label for="e2wMin">E2W Min Rate (USD):</label>
+                        <input type="number" id="e2wMin" value="600" step="10" />
+                    </div>
+                    <div class="form-group">
+                        <label for="tapMin">TAP Min Rate (USD):</label>
+                        <input type="number" id="tapMin" value="1200" step="10" />
+                    </div>
+                    <div class="form-group">
+                        <label for="tppMin">TPP Min Rate (USD):</label>
+                        <input type="number" id="tppMin" value="1500" step="10" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rejection Rules Configuration -->
+        <div class="card">
+            <h2>🚫 Rejection Rules</h2>
+            <p>Rules that block prices violating critical business constraints</p>
+
+            <div style="margin-bottom: 2rem;">
+                <h3>Extreme Value Detection</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; align-items: end;">
+                    <div class="form-group">
+                        <label for="extremeEnabled">Enable Extreme Value Check:</label>
+                        <select id="extremeEnabled">
+                            <option value="true">Enabled</option>
+                            <option value="false">Disabled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="maxRate">Maximum Rate (USD):</label>
+                        <input type="number" id="maxRate" value="50000" step="100" />
+                    </div>
+                    <div class="form-group">
+                        <label for="minRate">Minimum Rate (USD):</label>
+                        <input type="number" id="minRate" value="100" step="10" />
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h3>Maximum Rate Change Limits</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: end;">
+                    <div class="form-group">
+                        <label for="changeEnabled">Enable Change Limits:</label>
+                        <select id="changeEnabled">
+                            <option value="true">Enabled</option>
+                            <option value="false">Disabled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="maxChangeMultiplier">Max Change Multiplier:</label>
+                        <input type="number" id="maxChangeMultiplier" value="10" step="0.5" min="1" />
+                    </div>
+                </div>
+                <small style="color: #666;">Reject if new rate > (multiplier × current rate)</small>
+            </div>
+        </div>
+
+        <!-- Rule Actions -->
+        <div class="card">
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button class="btn" onclick="saveRules()">💾 Save Configuration</button>
+                <button class="btn btn-secondary" onclick="resetToDefaults()">🔄 Reset to Defaults</button>
+                <button class="btn btn-secondary" onclick="exportRules()">📄 Export Rules</button>
+            </div>
+            
+            <div id="saveResult" style="margin-top: 1rem;"></div>
+        </div>
+
+        <!-- Current Rule Summary -->
+        <div class="card">
+            <h2>📋 Current Rule Summary</h2>
+            <div id="ruleSummary">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Rule Change History -->
+        <div class="card">
+            <h2>📈 Rule Change History</h2>
+            <div id="ruleHistory">
+                <p>No configuration changes recorded yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global rule configuration object
+        let ruleConfig = {
+            adaptationRules: {
+                minimumCY: {
+                    enabled: true,
+                    minimum: 0
+                },
+                tradeMinimums: {
+                    C1E: 800,
+                    E2W: 600,
+                    TAP: 1200,
+                    TPP: 1500
+                }
+            },
+            rejectionRules: {
+                extremeValues: {
+                    enabled: true,
+                    maxRate: 50000,
+                    minRate: 100
+                },
+                maxChange: {
+                    enabled: true,
+                    multiplier: 10
+                }
+            }
+        };
+
+        const changeHistory = [];
+
+        // Load configuration on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedRules();
+            updateRuleSummary();
+            populateForm();
+        });
+
+        function populateForm() {
+            // Adaptation rules
+            document.getElementById('cyEnabled').value = ruleConfig.adaptationRules.minimumCY.enabled;
+            document.getElementById('cyMinimum').value = ruleConfig.adaptationRules.minimumCY.minimum;
+            
+            document.getElementById('c1eMin').value = ruleConfig.adaptationRules.tradeMinimums.C1E;
+            document.getElementById('e2wMin').value = ruleConfig.adaptationRules.tradeMinimums.E2W;
+            document.getElementById('tapMin').value = ruleConfig.adaptationRules.tradeMinimums.TAP;
+            document.getElementById('tppMin').value = ruleConfig.adaptationRules.tradeMinimums.TPP;
+
+            // Rejection rules
+            document.getElementById('extremeEnabled').value = ruleConfig.rejectionRules.extremeValues.enabled;
+            document.getElementById('maxRate').value = ruleConfig.rejectionRules.extremeValues.maxRate;
+            document.getElementById('minRate').value = ruleConfig.rejectionRules.extremeValues.minRate;
+            
+            document.getElementById('changeEnabled').value = ruleConfig.rejectionRules.maxChange.enabled;
+            document.getElementById('maxChangeMultiplier').value = ruleConfig.rejectionRules.maxChange.multiplier;
+        }
+
+        function saveRules() {
+            const previousConfig = JSON.parse(JSON.stringify(ruleConfig));
+            
+            // Update rule configuration from form
+            ruleConfig.adaptationRules.minimumCY.enabled = document.getElementById('cyEnabled').value === 'true';
+            ruleConfig.adaptationRules.minimumCY.minimum = parseFloat(document.getElementById('cyMinimum').value);
+            
+            ruleConfig.adaptationRules.tradeMinimums.C1E = parseFloat(document.getElementById('c1eMin').value);
+            ruleConfig.adaptationRules.tradeMinimums.E2W = parseFloat(document.getElementById('e2wMin').value);
+            ruleConfig.adaptationRules.tradeMinimums.TAP = parseFloat(document.getElementById('tapMin').value);
+            ruleConfig.adaptationRules.tradeMinimums.TPP = parseFloat(document.getElementById('tppMin').value);
+
+            ruleConfig.rejectionRules.extremeValues.enabled = document.getElementById('extremeEnabled').value === 'true';
+            ruleConfig.rejectionRules.extremeValues.maxRate = parseFloat(document.getElementById('maxRate').value);
+            ruleConfig.rejectionRules.extremeValues.minRate = parseFloat(document.getElementById('minRate').value);
+            
+            ruleConfig.rejectionRules.maxChange.enabled = document.getElementById('changeEnabled').value === 'true';
+            ruleConfig.rejectionRules.maxChange.multiplier = parseFloat(document.getElementById('maxChangeMultiplier').value);
+
+            // Save to localStorage (simulating backend)
+            localStorage.setItem('pvsRuleConfig', JSON.stringify(ruleConfig));
+            
+            // Record change
+            const changes = findChanges(previousConfig, ruleConfig);
+            if (changes.length > 0) {
+                changeHistory.unshift({
+                    timestamp: new Date().toLocaleString(),
+                    user: 'Trade Representative (C1E)',
+                    changes: changes
+                });
+                updateRuleHistory();
+            }
+
+            // Update summary and show success
+            updateRuleSummary();
+            showSaveResult('✅ Rules saved successfully! Changes are now active.', 'success');
+        }
+
+        function findChanges(oldConfig, newConfig) {
+            const changes = [];
+            
+            // Check adaptation rules
+            if (oldConfig.adaptationRules.minimumCY.enabled !== newConfig.adaptationRules.minimumCY.enabled) {
+                changes.push(`Minimum CY: ${newConfig.adaptationRules.minimumCY.enabled ? 'Enabled' : 'Disabled'}`);
+            }
+            if (oldConfig.adaptationRules.minimumCY.minimum !== newConfig.adaptationRules.minimumCY.minimum) {
+                changes.push(`CY Minimum: $${oldConfig.adaptationRules.minimumCY.minimum} → $${newConfig.adaptationRules.minimumCY.minimum}`);
+            }
+            
+            // Check trade minimums
+            Object.keys(oldConfig.adaptationRules.tradeMinimums).forEach(trade => {
+                if (oldConfig.adaptationRules.tradeMinimums[trade] !== newConfig.adaptationRules.tradeMinimums[trade]) {
+                    changes.push(`${trade} Min Rate: $${oldConfig.adaptationRules.tradeMinimums[trade]} → $${newConfig.adaptationRules.tradeMinimums[trade]}`);
+                }
+            });
+
+            // Check rejection rules
+            if (oldConfig.rejectionRules.extremeValues.enabled !== newConfig.rejectionRules.extremeValues.enabled) {
+                changes.push(`Extreme Value Check: ${newConfig.rejectionRules.extremeValues.enabled ? 'Enabled' : 'Disabled'}`);
+            }
+            
+            return changes;
+        }
+
+        function resetToDefaults() {
+            if (confirm('Reset all rules to default values? This cannot be undone.')) {
+                ruleConfig = {
+                    adaptationRules: {
+                        minimumCY: { enabled: true, minimum: 0 },
+                        tradeMinimums: { C1E: 800, E2W: 600, TAP: 1200, TPP: 1500 }
+                    },
+                    rejectionRules: {
+                        extremeValues: { enabled: true, maxRate: 50000, minRate: 100 },
+                        maxChange: { enabled: true, multiplier: 10 }
+                    }
+                };
+                
+                populateForm();
+                updateRuleSummary();
+                showSaveResult('🔄 Rules reset to defaults. Click Save to apply.', 'warning');
+            }
+        }
+
+        function exportRules() {
+            const exportData = {
+                rules: ruleConfig,
+                exportedAt: new Date().toISOString(),
+                exportedBy: 'Trade Representative (C1E)'
+            };
+            
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pvs-rules-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showSaveResult('📄 Rules exported successfully!', 'success');
+        }
+
+        function updateRuleSummary() {
+            const summary = document.getElementById('ruleSummary');
+            
+            summary.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <h4 style="color: #28a745; margin-bottom: 1rem;">⚙️ Adaptation Rules</h4>
+                        <ul style="margin: 0; padding-left: 1.5rem;">
+                            <li><strong>Minimum CY:</strong> ${ruleConfig.adaptationRules.minimumCY.enabled ? 
+                                `Enabled (≥ $${ruleConfig.adaptationRules.minimumCY.minimum})` : 'Disabled'}</li>
+                            <li><strong>Trade Minimums:</strong>
+                                <ul style="margin-top: 0.5rem;">
+                                    <li>C1E: $${ruleConfig.adaptationRules.tradeMinimums.C1E}</li>
+                                    <li>E2W: $${ruleConfig.adaptationRules.tradeMinimums.E2W}</li>
+                                    <li>TAP: $${ruleConfig.adaptationRules.tradeMinimums.TAP}</li>
+                                    <li>TPP: $${ruleConfig.adaptationRules.tradeMinimums.TPP}</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="color: #dc3545; margin-bottom: 1rem;">🚫 Rejection Rules</h4>
+                        <ul style="margin: 0; padding-left: 1.5rem;">
+                            <li><strong>Extreme Values:</strong> ${ruleConfig.rejectionRules.extremeValues.enabled ? 
+                                `Enabled ($${ruleConfig.rejectionRules.extremeValues.minRate} - $${ruleConfig.rejectionRules.extremeValues.maxRate})` : 'Disabled'}</li>
+                            <li><strong>Max Rate Change:</strong> ${ruleConfig.rejectionRules.maxChange.enabled ? 
+                                `Enabled (${ruleConfig.rejectionRules.maxChange.multiplier}x limit)` : 'Disabled'}</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateRuleHistory() {
+            const historyDiv = document.getElementById('ruleHistory');
+            
+            if (changeHistory.length === 0) {
+                historyDiv.innerHTML = '<p>No configuration changes recorded yet.</p>';
+                return;
+            }
+
+            let historyHTML = '<table class="results-table"><thead><tr><th>Time</th><th>User</th><th>Changes</th></tr></thead><tbody>';
+            
+            changeHistory.slice(0, 10).forEach(entry => {
+                historyHTML += `
+                    <tr>
+                        <td>${entry.timestamp}</td>
+                        <td>${entry.user}</td>
+                        <td>${entry.changes.join(', ')}</td>
+                    </tr>
+                `;
+            });
+            
+            historyHTML += '</tbody></table>';
+            historyDiv.innerHTML = historyHTML;
+        }
+
+        function showSaveResult(message, type) {
+            const resultDiv = document.getElementById('saveResult');
+            const className = type === 'success' ? 'validation-success' : 
+                             type === 'warning' ? 'validation-warning' : 'validation-error';
+            
+            resultDiv.innerHTML = `<div class="${className}">${message}</div>`;
+            
+            setTimeout(() => {
+                resultDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        function loadSavedRules() {
+            const saved = localStorage.getItem('pvsRuleConfig');
+            if (saved) {
+                ruleConfig = JSON.parse(saved);
+            }
+        }
+
+        // Export rules to global scope for validation page
+        window.getPVSRules = function() {
+            return ruleConfig;
+        };
+    </script>
+</body>
+</html>
