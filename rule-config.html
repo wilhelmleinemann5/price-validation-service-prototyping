@@ -29,7 +29,7 @@
             <p>Authorized trade users can configure validation rules that will be applied during price validation. Changes take effect immediately.</p>
             
             <div style="background-color: #e3f2fd; padding: 1rem; border-radius: 4px; margin-bottom: 2rem;">
-                <strong>👤 Current User:</strong> Trade Representative (C1E) - Full Configuration Access
+                <strong>👤 Current User:</strong> John Doe (E2E Pricing Manager) - Full Configuration Access
             </div>
         </div>
 
@@ -56,10 +56,10 @@
                 </div>
                 <div style="margin-top: 1rem;">
                     <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; font-size: 0.9rem;">
+                        <button type="button" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;" onclick="setSuggestedCY(1)">1st %ile</button>
+                        <button type="button" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;" onclick="setSuggestedCY(2)">2nd %ile</button>
                         <button type="button" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;" onclick="setSuggestedCY(5)">5th %ile</button>
                         <button type="button" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;" onclick="setSuggestedCY(10)">10th %ile</button>
-                        <button type="button" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;" onclick="setSuggestedCY(15)">15th %ile</button>
-                        <button type="button" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;" onclick="setSuggestedCY(25)">25th %ile</button>
                     </div>
                     <small style="color: #666; margin-top: 0.5rem; display: block;">Quick-set based on historical data. If CY falls below this value, rates will be automatically increased.</small>
                 </div>
@@ -67,10 +67,10 @@
 
             <div style="margin-bottom: 2rem;">
                 <h3>Trade-Specific Minimum Rates</h3>
-                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
                     <div class="form-group">
-                        <label for="c1eMin">C1E Min Rate (USD):</label>
-                        <input type="number" id="c1eMin" value="800" step="10" />
+                        <label for="e2eMin">E2E Min Rate (USD):</label>
+                        <input type="number" id="e2eMin" value="800" step="10" />
                     </div>
                     <div class="form-group">
                         <label for="e2wMin">E2W Min Rate (USD):</label>
@@ -150,7 +150,7 @@
             <div style="margin-bottom: 1rem;">
                 <label for="tradeAnalysis">Select Trade for Analysis:</label>
                 <select id="tradeAnalysis" onchange="updateCYAnalysis()">
-                    <option value="C1E">C1E (Asia-Europe)</option>
+                    <option value="E2E">E2E (Europe-Europe)</option>
                     <option value="E2W">E2W (Europe-West Africa)</option>
                     <option value="TAP">TAP (Trans-Atlantic)</option>
                     <option value="TPP">TPP (Trans-Pacific)</option>
@@ -234,7 +234,7 @@
                     minimum: 0
                 },
                 tradeMinimums: {
-                    C1E: 800,
+                    E2E: 800,
                     E2W: 600,
                     TAP: 1200,
                     TPP: 1500
@@ -257,28 +257,28 @@
 
         // Mock historical CY data based on the charts you showed
         const historicalCYData = {
-            C1E: {
-                percentiles: { p5: -850, p10: -650, p15: -450, p25: -250, p50: -50, p75: 150, p90: 350 },
+            E2E: {
+                percentiles: { p1: -1200, p2: -1100, p5: -850, p10: -650, p15: -450, p25: -250, p50: -50, p75: 150, p90: 350 },
                 currentMonth: "2025-01",
-                volumeAtRisk: { 0: 52, [-250]: 25, [-450]: 15, [-650]: 10, [-850]: 5 },
+                volumeAtRisk: { 0: 52, [-250]: 25, [-450]: 15, [-650]: 10, [-850]: 5, [-1100]: 2, [-1200]: 1 },
                 monthlyTrend: "Improving - CY distribution shifting positive vs Dec 2024"
             },
             E2W: {
-                percentiles: { p5: -1200, p10: -900, p15: -650, p25: -400, p50: -100, p75: 200, p90: 500 },
+                percentiles: { p1: -1400, p2: -1300, p5: -1200, p10: -900, p15: -650, p25: -400, p50: -100, p75: 200, p90: 500 },
                 currentMonth: "2025-01",
-                volumeAtRisk: { 0: 58, [-400]: 42, [-650]: 25, [-900]: 15, [-1200]: 8 },
+                volumeAtRisk: { 0: 58, [-400]: 42, [-650]: 25, [-900]: 15, [-1200]: 8, [-1300]: 2, [-1400]: 1 },
                 monthlyTrend: "Seasonal low - expect improvement in Q2"
             },
             TAP: {
-                percentiles: { p5: -300, p10: -200, p15: -100, p25: -50, p50: 50, p75: 150, p90: 250 },
+                percentiles: { p1: -500, p2: -400, p5: -300, p10: -200, p15: -100, p25: -50, p50: 50, p75: 150, p90: 250 },
                 currentMonth: "2025-01",
-                volumeAtRisk: { 0: 45, [-50]: 25, [-100]: 15, [-200]: 10, [-300]: 5 },
+                volumeAtRisk: { 0: 45, [-50]: 25, [-100]: 15, [-200]: 10, [-300]: 5, [-400]: 2, [-500]: 1 },
                 monthlyTrend: "Stable - consistent with historical patterns"
             },
             TPP: {
-                percentiles: { p5: -600, p10: -400, p15: -250, p25: -100, p50: 100, p75: 300, p90: 500 },
+                percentiles: { p1: -800, p2: -700, p5: -600, p10: -400, p15: -250, p25: -100, p50: 100, p75: 300, p90: 500 },
                 currentMonth: "2025-01",
-                volumeAtRisk: { 0: 48, [-100]: 25, [-250]: 15, [-400]: 10, [-600]: 5 },
+                volumeAtRisk: { 0: 48, [-100]: 25, [-250]: 15, [-400]: 10, [-600]: 5, [-700]: 2, [-800]: 1 },
                 monthlyTrend: "Peak season - higher CY expected through Q1"
             }
         };
@@ -297,7 +297,7 @@
             document.getElementById('cyEnabled').value = ruleConfig.adaptationRules.minimumCY.enabled;
             document.getElementById('cyMinimum').value = ruleConfig.adaptationRules.minimumCY.minimum;
             
-            document.getElementById('c1eMin').value = ruleConfig.adaptationRules.tradeMinimums.C1E;
+            document.getElementById('e2eMin').value = ruleConfig.adaptationRules.tradeMinimums.E2E;
             document.getElementById('e2wMin').value = ruleConfig.adaptationRules.tradeMinimums.E2W;
             document.getElementById('tapMin').value = ruleConfig.adaptationRules.tradeMinimums.TAP;
             document.getElementById('tppMin').value = ruleConfig.adaptationRules.tradeMinimums.TPP;
@@ -318,7 +318,7 @@
             ruleConfig.adaptationRules.minimumCY.enabled = document.getElementById('cyEnabled').value === 'true';
             ruleConfig.adaptationRules.minimumCY.minimum = parseFloat(document.getElementById('cyMinimum').value);
             
-            ruleConfig.adaptationRules.tradeMinimums.C1E = parseFloat(document.getElementById('c1eMin').value);
+            ruleConfig.adaptationRules.tradeMinimums.E2E = parseFloat(document.getElementById('e2eMin').value);
             ruleConfig.adaptationRules.tradeMinimums.E2W = parseFloat(document.getElementById('e2wMin').value);
             ruleConfig.adaptationRules.tradeMinimums.TAP = parseFloat(document.getElementById('tapMin').value);
             ruleConfig.adaptationRules.tradeMinimums.TPP = parseFloat(document.getElementById('tppMin').value);
@@ -338,7 +338,7 @@
             if (changes.length > 0) {
                 changeHistory.unshift({
                     timestamp: new Date().toLocaleString(),
-                    user: 'Trade Representative (C1E)',
+                    user: 'John Doe (E2E Pricing Manager)',
                     changes: changes
                 });
                 updateRuleHistory();
@@ -380,7 +380,7 @@
                 ruleConfig = {
                     adaptationRules: {
                         minimumCY: { enabled: true, minimum: 0 },
-                        tradeMinimums: { C1E: 800, E2W: 600, TAP: 1200, TPP: 1500 }
+                        tradeMinimums: { E2E: 800, E2W: 600, TAP: 1200, TPP: 1500 }
                     },
                     rejectionRules: {
                         extremeValues: { enabled: true, maxRate: 50000, minRate: 100 },
@@ -426,7 +426,7 @@
                                 `Enabled (≥ $${ruleConfig.adaptationRules.minimumCY.minimum})` : 'Disabled'}</li>
                             <li><strong>Trade Minimums:</strong>
                                 <ul style="margin-top: 0.5rem;">
-                                    <li>C1E: $${ruleConfig.adaptationRules.tradeMinimums.C1E}</li>
+                                    <li>E2E: $${ruleConfig.adaptationRules.tradeMinimums.E2E}</li>
                                     <li>E2W: $${ruleConfig.adaptationRules.tradeMinimums.E2W}</li>
                                     <li>TAP: $${ruleConfig.adaptationRules.tradeMinimums.TAP}</li>
                                     <li>TPP: $${ruleConfig.adaptationRules.tradeMinimums.TPP}</li>
@@ -520,12 +520,14 @@
                         <div style="background-color: #fff3e0; padding: 1rem; border-radius: 4px;">
                             <p style="margin-bottom: 1rem; font-size: 0.9rem;"><strong>% of bookings that would be affected by different CY minimums:</strong></p>
                             <div style="font-size: 0.9rem; line-height: 1.6;">
-                                ${Object.entries(data.volumeAtRisk).map(([threshold, percent]) => 
-                                    `<div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                ${Object.entries(data.volumeAtRisk).map(([threshold, percent]) => {
+                                    const ffe = Math.round((percent / 100) * 5000);
+                                    const savings = Math.round(ffe * Math.abs(parseFloat(threshold)));
+                                    return `<div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
                                         <span>CY ≥ $${threshold}:</span>
-                                        <span style="font-weight: bold; color: ${percent > 40 ? '#d32f2f' : percent > 20 ? '#f57c00' : '#388e3c'};">${percent}% of volume</span>
+                                        <span style="font-weight: bold; color: ${percent > 40 ? '#d32f2f' : percent > 20 ? '#f57c00' : '#388e3c'};">${ffe} FFE (${percent}%) • $${savings.toLocaleString()}/mo</span>
                                     </div>`
-                                ).join('')}
+                                }).join('')}
                             </div>
                         </div>
                         
@@ -570,6 +572,11 @@
                 }
             });
             
+            // Calculate FFE and profitability impact
+            const baselineFFE = 5000; // 5,000 FFE per month baseline
+            const affectedFFE = Math.round((volumeImpact / 100) * baselineFFE);
+            const profitabilityImpact = Math.round(affectedFFE * Math.abs(cyMinimum));
+            
             let warningClass = 'color: #666;';
             let warningIcon = 'ℹ️';
             
@@ -584,7 +591,11 @@
                 warningIcon = '✅';
             }
             
-            warningDiv.innerHTML = `<span style="${warningClass}">${warningIcon} ~${volumeImpact}% of ${selectedTrade} bookings would be affected</span>`;
+            const impactText = volumeImpact > 0 ? 
+                `${affectedFFE} FFE (~${volumeImpact}% of ${selectedTrade} volume) • $${profitabilityImpact.toLocaleString()}/month savings` :
+                `No volume impact`;
+            
+            warningDiv.innerHTML = `<span style="${warningClass}">${warningIcon} ${impactText}</span>`;
         }
 
         // Export rules to global scope for validation page

@@ -69,7 +69,7 @@
                     <div class="form-group">
                         <label for="trade">Trade:</label>
                         <select id="trade" name="trade">
-                            <option value="C1E">C1E (Asia-Europe)</option>
+                            <option value="E2E">E2E (Europe-Europe)</option>
                             <option value="E2W">E2W (Europe-West Africa)</option>
                             <option value="TAP">TAP (Trans-Atlantic)</option>
                             <option value="TPP">TPP (Trans-Pacific)</option>
@@ -135,7 +135,7 @@
             return {
                 adaptationRules: {
                     minimumCY: { enabled: true, minimum: 0 },
-                    tradeMinimums: { C1E: 800, E2W: 600, TAP: 1200, TPP: 1500 }
+                    tradeMinimums: { E2E: 800, E2W: 600, TAP: 1200, TPP: 1500 }
                 },
                 rejectionRules: {
                     extremeValues: { enabled: true, maxRate: 50000, minRate: 100 },
@@ -400,7 +400,7 @@
                         <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
                             <li><strong>Minimum CY:</strong> ${rules.adaptationRules.minimumCY.enabled ? 
                                 `Enabled (≥ $${rules.adaptationRules.minimumCY.minimum})` : 'Disabled'}</li>
-                            <li><strong>Trade Minimums:</strong> C1E: $${rules.adaptationRules.tradeMinimums.C1E}, 
+                            <li><strong>Trade Minimums:</strong> E2E: $${rules.adaptationRules.tradeMinimums.E2E}, 
                                 E2W: $${rules.adaptationRules.tradeMinimums.E2W}, 
                                 TAP: $${rules.adaptationRules.tradeMinimums.TAP}, 
                                 TPP: $${rules.adaptationRules.tradeMinimums.TPP}</li>
